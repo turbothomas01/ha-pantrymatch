@@ -36,7 +36,7 @@ class Matching(IsolatedAsyncioTestCase):
                 {"amount": 0},
             ],
         ):
-            self.assertEqual(await p.grocy(None, "", ""), ["Milk"])
+            self.assertEqual(await p.grocy(None, "", ""), [("Milk", None)])
 
     async def test_pages(self):
         with patch.object(
@@ -53,3 +53,14 @@ class Matching(IsolatedAsyncioTestCase):
                 await p.mealie(None, "", ""), [("A", ["Egg"]), ("B", ["melk"])]
             )
             self.assertIn("page=2", get.await_args_list[2].args[1])
+
+    def test_priority(self):
+        from datetime import date
+
+        items = [("Rice", "2026-12-28"), ("Milk", "2026-12-31"), ("Eggs", "2026-12-29")]
+        recipes = [("A", ["Rice"]), ("B", ["Milk"]), ("C", ["Eggs", "salt"])]
+        self.assertEqual(p.rank(items, recipes)["meals"][0]["title"], "A")
+        meals = p.rank(items, recipes, today=date(2026, 12, 29), days=2)["meals"]
+        self.assertEqual([x["title"] for x in meals], ["C", "B", "A"])
+        self.assertTrue(meals[1]["soon"])
+        self.assertFalse(meals[2].get("soon"))

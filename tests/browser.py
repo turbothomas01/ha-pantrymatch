@@ -22,5 +22,16 @@ with sync_playwright() as p:
     )
     page.locator("#limit").select_option("0")
     assert page.locator("ha-card").count() == 1
+    page.locator("#limit").select_option("3")
+    page.locator("#settings").click()
+    page.locator("#priority").check()
+    page.locator("#default_list").select_option("todo.other")
+    page.locator("#days").fill("5")
+    page.get_by_text("Save settings", exact=True).click()
+    page.get_by_text("Use soon:", exact=False).first.wait_for()
+    assert page.locator("#list").input_value() == "todo.other"
+    page.locator("#settings").click()
+    assert page.locator("#days").input_value() == "5"
+    page.locator("#cancel").click()
     b.close()
     print("Mobile, filters, selective add and duplicate check passed")

@@ -40,7 +40,11 @@ async def grocy(session, base, key):
     rows = await get(session, base + "/api/stock", headers)
     if not isinstance(rows, list):
         raise TypeError("Invalid stock")
-    return [x["product"]["name"] for x in rows if float(x["amount"]) > 0]
+    return [
+        (x["product"]["name"], x.get("best_before_date"))
+        for x in rows
+        if float(x["amount"]) > 0
+    ]
 
 
 async def mealie(session, base, key):
@@ -86,23 +90,52 @@ def norm(name):
     return " ".join(name.casefold().split())
 
 
-def rank(stock, recipes, aliases=None):
-    available = {norm(x) for x in stock if norm(x)}
+def rank(stock, recipes, aliases=None, today=None, days=3):
+    from datetime import date
+
+    available = set()
+    due = {}
+    for row in stock:
+        name, raw = row if isinstance(row, tuple) else (row, None)
+        key = norm(name)
+        if not key:
+            continue
+        available.add(key)
+        if today and raw:
+            try:
+                delta = (date.fromisoformat(str(raw)[:10]) - today).days
+            except ValueError:
+                continue
+            if 0 <= delta <= days:
+                due[key] = min(delta, due.get(key, days))
     meals = []
+    skipped = 0
     for title, foods in recipes:
         unique = {norm(x): x for x in foods if norm(x)}
         if not unique:
+            skipped += 1
             continue
-        have = []
-        missing = []
-        for k, v in unique.items():
-            (
-                have
-                if k in available or (aliases or {}).get(k) in available
-                else missing
-            ).append(v)
-        meals.append({"title": title, "have": have, "missing": missing})
-    meals.sort(key=lambda m: (len(m["missing"]), -len(m["have"]), norm(m["title"])))
+        have, missing, soon = [], [], []
+        for k, food in unique.items():
+            key = k if k in available else (aliases or {}).get(k)
+            (have if key in available else missing).append(food)
+            if key in due:
+                n = due[key]
+                when = "today" if not n else "tomorrow" if n == 1 else f"in {n} days"
+                soon.append((n, f"{food} ({when})"))
+        meal = {"title": title, "have": have, "missing": missing}
+        if soon:
+            meal["soon"] = [label for _, label in sorted(soon)]
+        meals.append((min((n for n, _ in soon), default=days + 1), meal))
+    meals.sort(
+        key=lambda pair: (
+            pair[0],
+            len(pair[1]["missing"]),
+            -len(pair[1]["have"]),
+            norm(pair[1]["title"]),
+        )
+    )
+    meals = [meal for _, meal in meals]
     return {
         "stock": len(available),
         "meals": meals,
@@ -120,4 +153,12 @@ async def load(session, data):
         stock, recipes = await asyncio.gather(
             read(INVENTORY, "inventory"), read(RECIPES, "recipes")
         )
-    return rank(stock, recipes, data.get("aliases"))
+    from homeassistant.util import dt as dt_util
+
+    return rank(
+        stock,
+        recipes,
+        data.get("aliases"),
+        dt_util.now().date() if data.get("priority") else None,
+        data.get("days", 3),
+    )
