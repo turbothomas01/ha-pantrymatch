@@ -1,0 +1,50 @@
+"""Isolated HA API smoke test; no household connection or changes."""
+
+import asyncio
+import tempfile
+from types import SimpleNamespace
+from unittest.mock import AsyncMock, Mock, patch
+
+from homeassistant.core import HomeAssistant
+
+from custom_components import pantrymatch as pm
+from custom_components.pantrymatch.config_flow import PantryMatchFlow
+
+
+async def test():
+    with tempfile.TemporaryDirectory() as path:
+        hass = HomeAssistant(path)
+        hass.http = SimpleNamespace(async_register_static_paths=AsyncMock())
+        with patch.object(pm.websocket_api, "async_register_command") as register:
+            assert await pm.async_setup(hass, {})
+            register.assert_called_once()
+        flow = PantryMatchFlow()
+        flow.hass = hass
+        with patch.object(flow, "_async_current_entries", return_value=[]):
+            form = await flow.async_step_user()
+            assert form["step_id"] == "user"
+        entry = SimpleNamespace(data={})
+        assert await pm.async_setup_entry(hass, entry)
+        conn = Mock()
+        conn.user.is_admin = True
+        with (
+            patch.object(
+                pm, "load", new=AsyncMock(return_value={"meals": []})
+            ) as loader,
+            patch.object(pm, "async_get_clientsession"),
+        ):
+            for _ in range(2):
+                await pm.suggestions.__wrapped__(
+                    hass, conn, {"id": 1, "refresh": False}
+                )
+            assert loader.await_count == 1 and conn.send_result.call_count == 2
+            conn.user.is_admin = False
+            await pm.suggestions.__wrapped__(hass, conn, {"id": 2, "refresh": True})
+            conn.send_error.assert_called_once()
+        assert await pm.async_unload_entry(hass, entry)
+        print(
+            "HA panel setup, config form, cached response, access check and unload passed"
+        )
+
+
+asyncio.run(test())

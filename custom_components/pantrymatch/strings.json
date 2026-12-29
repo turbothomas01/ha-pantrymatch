@@ -1,0 +1,27 @@
+{
+  "title": "PantryMatch",
+  "config": {
+    "step": {
+      "user": {
+        "title": "Connect your pantry",
+        "description": "Use service root URLs without /api. Prefer HTTPS. Only Home Assistant administrators can open the panel.",
+        "data": {
+          "inventory": "Inventory provider",
+          "inventory_url": "Inventory URL",
+          "inventory_key": "Inventory API key",
+          "recipes": "Recipe provider",
+          "recipes_url": "Recipe URL",
+          "recipes_key": "Recipe API token",
+          "aliases": "Optional ingredient aliases, one per line: milk=melk"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Could not read stock or recipes. Check URLs, keys and provider access.",
+      "invalid_input": "Check URLs and alias format."
+    },
+    "abort": {
+      "single_instance_allowed": "PantryMatch is already configured."
+    }
+  }
+}
