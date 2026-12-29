@@ -35,6 +35,6 @@ python tests/browser.py
 ```
 
 The smoke test isolates provider and transport calls. The browser test uses simulated lists. Neither tests a production installation.
-## Settings (0.2.0)
-Open PantryMatch → Settings as an administrator. Change Grocy and Mealie URLs or credentials (blank keeps the current key for unchanged URLs). Choose a shared default writable to-do list; you can still override it before adding. Saving does not add items.
+## Settings (0.3.0)
+Open **Settings → Devices & services → Integrations → PantryMatch → Configure** as an administrator. Change Grocy and Mealie URLs or credentials (blank keeps the current key for unchanged URLs). Choose a shared default writable to-do list; you can still override it before adding. Saving does not add items.
 Enable **Prioritize stock expiring soon** for earliest dates first, from today through 1–30 days ahead (default 3). Check the Use soon labels and food condition; past dates are not boosted. Matching checks names, not amounts or food safety.

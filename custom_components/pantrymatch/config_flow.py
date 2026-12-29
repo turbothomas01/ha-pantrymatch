@@ -2,6 +2,7 @@
 
 import voluptuous as vol
 from homeassistant import config_entries
+from homeassistant.core import callback
 from homeassistant.helpers import selector
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from yarl import URL
@@ -62,4 +63,82 @@ class PantryMatchFlow(config_entries.ConfigFlow, domain="pantrymatch"):
                     return self.async_create_entry(title="PantryMatch", data=data)
         return self.async_show_form(
             step_id="user", data_schema=vol.Schema(fields), errors=errors
+        )
+
+    @staticmethod
+    @callback
+    def async_get_options_flow(config_entry):
+        return PantryMatchOptions()
+
+
+class PantryMatchOptions(config_entries.OptionsFlow):
+    async def async_step_init(self, user_input=None):
+        entry = self.config_entry
+        current = {**entry.data, **entry.options}
+        errors = {}
+        if user_input is not None:
+            updated = dict(entry.data)
+            for provider in ("inventory", "recipes"):
+                field = provider + "_url"
+                key = provider + "_key"
+                address = user_input[field].strip().rstrip("/")
+                try:
+                    url = URL(address)
+                    if (
+                        url.scheme not in ("http", "https")
+                        or not url.host
+                        or url.user is not None
+                        or url.query_string
+                        or url.fragment
+                    ):
+                        raise ValueError
+                    _ = url.port
+                except ValueError:
+                    errors[field] = "invalid_url"
+                    continue
+                token = user_input.get(key, "").strip()
+                if address != current[field].rstrip("/") and not token:
+                    errors[key] = "new_key"
+                updated[field] = address
+                if token:
+                    updated[key] = token
+            if not errors and updated != entry.data:
+                try:
+                    await load(async_get_clientsession(self.hass), updated)
+                except PROVIDER_ERRORS:
+                    errors["base"] = "cannot_connect"
+                else:
+                    self.hass.config_entries.async_update_entry(entry, data=updated)
+            if not errors:
+                return self.async_create_entry(
+                    title="",
+                    data={
+                        "default_list": user_input.get("default_list") or "",
+                        "priority": user_input["priority"],
+                        "days": int(user_input["days"]),
+                    },
+                )
+        values = user_input if user_input is not None else current
+        fields = {
+            vol.Optional(
+                "default_list",
+                description={"suggested_value": values["default_list"]}
+                if values.get("default_list")
+                else {},
+            ): selector.EntitySelector(
+                selector.EntitySelectorConfig(filter={"domain": "todo"})
+            ),
+            vol.Required("priority", default=values.get("priority", False)): bool,
+            vol.Required("days", default=values.get("days", 3)): vol.All(
+                vol.Coerce(int), vol.Range(min=1, max=30)
+            ),
+        }
+        for provider in ("inventory", "recipes"):
+            field = provider + "_url"
+            fields[vol.Required(field, default=values[field])] = str
+            fields[vol.Optional(provider + "_key")] = selector.TextSelector(
+                selector.TextSelectorConfig(type=selector.TextSelectorType.PASSWORD)
+            )
+        return self.async_show_form(
+            step_id="init", data_schema=vol.Schema(fields), errors=errors
         )

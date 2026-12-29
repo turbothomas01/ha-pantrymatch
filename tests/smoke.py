@@ -17,13 +17,30 @@ async def test():
         hass.http = SimpleNamespace(async_register_static_paths=AsyncMock())
         with patch.object(pm.websocket_api, "async_register_command") as register:
             assert await pm.async_setup(hass, {})
-            assert register.call_count == 2
+            assert register.call_count == 1
         flow = PantryMatchFlow()
         flow.hass = hass
         with patch.object(flow, "_async_current_entries", return_value=[]):
             form = await flow.async_step_user()
             assert form["step_id"] == "user"
-        entry = SimpleNamespace(data={})
+        entry = SimpleNamespace(
+            data={
+                "inventory_url": "https://a.example",
+                "recipes_url": "https://b.example",
+                "days": 5,
+            },
+            options={},
+        )
+    flow = PantryMatchFlow.async_get_options_flow(entry)
+    flow.hass = hass
+    with patch.object(type(flow), "config_entry", entry):
+        form = await flow.async_step_init()
+        values = form["data_schema"]({})
+        assert values["days"] == 5
+        assert (await flow.async_step_init(values))["data"]["days"] == 5
+        assert (
+            await flow.async_step_init({**values, "inventory_url": "https://c.example"})
+        )["errors"]["inventory_key"] == "new_key"
         assert await pm.async_setup_entry(hass, entry)
         conn = Mock()
         conn.user.is_admin = True

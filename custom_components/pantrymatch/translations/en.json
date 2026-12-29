@@ -23,5 +23,27 @@
     "abort": {
       "single_instance_allowed": "PantryMatch is already configured."
     }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "PantryMatch settings",
+        "description": "Leave credentials blank to keep them. Changing a server URL requires its credential again. Clear the default list to choose one when shopping.",
+        "data": {
+          "default_list": "Default to-do list",
+          "priority": "Prioritize stock expiring soon",
+          "days": "Expiry window (1\u201330 days)",
+          "inventory_url": "Grocy URL",
+          "inventory_key": "Grocy API key",
+          "recipes_url": "Mealie URL",
+          "recipes_key": "Mealie token"
+        }
+      }
+    },
+    "error": {
+      "invalid_url": "Enter a valid HTTP or HTTPS server URL.",
+      "new_key": "Enter the credential for the new server.",
+      "cannot_connect": "Check the server addresses and credentials."
+    }
   }
 }
