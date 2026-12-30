@@ -1,7 +1,7 @@
 {
   "domain": "pantrymatch",
   "name": "PantryMatch",
-  "version": "0.5.0",
+  "version": "0.5.1",
   "documentation": "https://github.com/turbothomas01/ha-pantrymatch",
   "issue_tracker": "https://github.com/turbothomas01/ha-pantrymatch/issues",
   "codeowners": [

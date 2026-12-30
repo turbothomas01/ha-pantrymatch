@@ -20,6 +20,18 @@ with sync_playwright() as p:
     assert page.locator("pantrymatch-panel").evaluate(
         "(e)=>e.scrollWidth<=e.clientWidth"
     )
+    toggle = page.get_by_role("button", name="Filters")
+    search = page.locator('input[type="search"]')
+    assert toggle.count() == 1 and search.is_hidden() and page.locator("#limit").is_hidden()
+    toggle.press("Enter")
+    assert toggle.get_attribute("aria-expanded") == "true"
+    search.fill("nomatch")
+    search.press("Escape")
+    assert search.is_hidden() and toggle.evaluate("e=>e.matches(':focus')")
+    assert toggle.inner_text() == "Filters (1)" and not page.locator("ha-card").count()
+    toggle.click()
+    assert search.input_value() == "nomatch"
+    search.fill("")
     page.locator("#limit").select_option("0")
     assert page.locator("ha-card").count() == 1
     page.locator("#limit").select_option("3")
