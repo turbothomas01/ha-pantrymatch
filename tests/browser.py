@@ -7,6 +7,15 @@ with sync_playwright() as p:
     page = b.new_page(viewport={"width": 320, "height": 700})
     page.set_default_timeout(3000)
     page.goto(Path("preview.html").resolve().as_uri())
+    heading = page.locator(".heading h2").inner_text()
+    assert heading in [
+        "What shall we cook?",
+        "What’s on the menu?",
+        "Hungry for ideas?",
+        "Let’s raid the pantry!",
+        "What takes your fancy?",
+    ]
+    assert not page.get_by_text("Matches check ingredient names", exact=False).count()
     assert page.locator("ha-card").count() == 3
     assert not page.locator("#list").count()
     assert page.locator("a img").count() >= 1
@@ -26,6 +35,7 @@ with sync_playwright() as p:
     toggle.press("Enter")
     assert toggle.get_attribute("aria-expanded") == "true"
     search.fill("nomatch")
+    assert page.locator(".heading h2").inner_text() == heading
     search.press("Escape")
     assert search.is_hidden() and toggle.evaluate("e=>e.matches(':focus')")
     assert toggle.inner_text() == "Filters (1)" and not page.locator("ha-card").count()
