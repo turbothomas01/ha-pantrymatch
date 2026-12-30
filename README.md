@@ -1,5 +1,5 @@
 ![PantryMatch bowl and leaves](custom_components/pantrymatch/brand/icon.png)
-# PantryMatch · Home Assistant 0.4.0
+# PantryMatch · Home Assistant 0.5.0
 
 The top three suggestions link to Mealie via their photos and titles. **I made this** lets administrators enter and confirm quantities in Grocy stock units for exact matches. Check Grocy before retrying interrupted updates; they may be partial.
 
@@ -40,3 +40,6 @@ The smoke test isolates provider and transport calls. The browser test uses simu
 ## Settings (0.3.0)
 Open **Settings → Devices & services → Integrations → PantryMatch → Configure** as an administrator. Change Grocy and Mealie URLs or credentials (blank keeps the current key for unchanged URLs). Choose a shared default writable to-do list here. The sidebar uses only this destination. Saving does not add items.
 Enable **Prioritize stock expiring soon** for earliest dates first, from today through 1–30 days ahead (default 3). Check the Use soon labels and food condition; past dates are not boosted. Matching checks names, not amounts or food safety.
+
+## Mealie filters
+In Configure, common English and Norwegian drink categories and tags are hidden by default. Choose meal categories to restrict suggestions to positively labelled recipes. Exclusions override inclusions. Unlabelled drinks cannot be recognised automatically.

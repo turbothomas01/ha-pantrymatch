@@ -64,13 +64,17 @@ async def mealie(session, base, key):
             if not name or not name.strip():
                 return recipe["name"], []
             foods.append(name.strip())
+        meta = metadata({**row, **recipe})
         if not row.get("id"):
+            if any(meta.values()):
+                return recipe["name"], foods, meta
             return recipe["name"], foods
         rid = quote(str(row["id"]), safe="")
         return (
             recipe["name"],
             foods,
             {
+                **meta,
                 "slug": row["slug"],
                 "url": base
                 + (f"/g/{quote(group, safe='')}/r/" if group else "/recipe/")
@@ -178,8 +182,77 @@ async def load(session, data):
 
     return rank(
         stock,
-        recipes,
+        filter_recipes(recipes, data) if data["recipes"] == "mealie" else recipes,
         data.get("aliases"),
         dt_util.now().date() if data.get("priority") else None,
         data.get("days", 3),
     )
+
+
+DRINKS = {
+    "drikke",
+    "drikker",
+    "drikkevarer",
+    "drikkevare",
+    "drink",
+    "drinks",
+    "beverage",
+    "beverages",
+    "cocktail",
+    "cocktails",
+    "mocktail",
+    "mocktails",
+}
+
+
+def metadata(row):
+    def names(key):
+        items = row.get(key) or []
+        if isinstance(items, (str, dict)):
+            items = [items]
+        names = [x.get("name") if isinstance(x, dict) else x for x in items]
+        return [x.strip() for x in names if isinstance(x, str) and x.strip()]
+
+    return {"categories": names("recipeCategory"), "tags": names("tags")}
+
+
+def labels(meta):
+    return {
+        kind + ":" + norm(x): kind.title() + ": " + x
+        for kind, field in (("category", "categories"), ("tag", "tags"))
+        for x in meta.get(field, [])
+    }
+
+
+def filter_recipes(recipes, data):
+    include = set(data.get("include_labels", []))
+    exclude = set(data.get("exclude_labels", []))
+    result = []
+    for row in recipes:
+        keys = set(labels(row[2] if len(row) > 2 else {}))
+        if exclude & keys or (include and not include & keys):
+            continue
+        if data.get("hide_drinks", True) and any(
+            k.partition(":")[2] in DRINKS for k in keys
+        ):
+            continue
+        result.append(row)
+    return result
+
+
+async def label_choices(session, data):
+    choices = {}
+    page = 1
+    async with asyncio.timeout(12):
+        while True:
+            response = await get(
+                session,
+                data["recipes_url"].rstrip("/")
+                + f"/api/recipes?page={page}&perPage=100",
+                {"Authorization": "Bearer " + data["recipes_key"]},
+            )
+            for row in response["items"]:
+                choices.update(labels(metadata(row)))
+            if not response["items"] or page >= int(response.get("totalPages") or 1):
+                return choices
+            page += 1

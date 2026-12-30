@@ -5,6 +5,25 @@ from custom_components.pantrymatch import providers as p
 
 
 class Matching(IsolatedAsyncioTestCase):
+    def test_labels(self):
+        food = ("Food", [], {"categories": ["Middag"]})
+        rows = [
+            food,
+            ("Drink", [], {"categories": [" Drikke "]}),
+            ("Mixed", [], {"tags": ["Drinks"], "categories": ["Middag"]}),
+            ("Unknown", []),
+        ]
+        self.assertEqual(p.filter_recipes(rows, {}), [food, rows[-1]])
+        self.assertEqual(
+            p.filter_recipes(rows, {"include_labels": ["category:middag"]}), [food]
+        )
+        self.assertEqual(
+            p.filter_recipes(
+                rows, {"hide_drinks": False, "exclude_labels": ["tag:drinks"]}
+            ),
+            [food, rows[1], rows[-1]],
+        )
+
     def test_rank(self):
         result = p.rank(
             ["Melk", "Eggs"],

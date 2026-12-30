@@ -41,7 +41,7 @@ async def async_setup_entry(hass, entry):
         webcomponent_name="pantrymatch-panel",
         sidebar_title="PantryMatch",
         sidebar_icon="mdi:food-variant",
-        module_url="/pantrymatch-assets/panel.js?v=0.4.0",
+        module_url="/pantrymatch-assets/panel.js?v=0.5.0",
         require_admin=True,
     )
     return True

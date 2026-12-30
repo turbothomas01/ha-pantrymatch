@@ -28,15 +28,18 @@
     "step": {
       "init": {
         "title": "PantryMatch settings",
-        "description": "Leave credentials blank to keep them. Changing a server URL requires its credential again. Clear the default list to choose one when shopping.",
+        "description": "Leave credentials blank to keep them. Changing a server URL requires its credential again. Clear the default list to choose one when shopping. Exclusions take priority. Leave inclusion empty to allow unlabelled recipes.",
         "data": {
           "default_list": "Default to-do list",
           "priority": "Prioritize stock expiring soon",
-          "days": "Expiry window (1\u201330 days)",
+          "days": "Expiry window (1–30 days)",
           "inventory_url": "Grocy URL",
           "inventory_key": "Grocy API key",
           "recipes_url": "Mealie URL",
-          "recipes_key": "Mealie token"
+          "recipes_key": "Mealie token",
+          "hide_drinks": "Hide drinks by category or tag",
+          "include_labels": "Only include any of these categories or tags",
+          "exclude_labels": "Exclude any of these categories or tags"
         }
       }
     },

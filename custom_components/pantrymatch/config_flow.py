@@ -7,7 +7,7 @@ from homeassistant.helpers import selector
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from yarl import URL
 
-from .providers import INVENTORY, PROVIDER_ERRORS, RECIPES, load
+from .providers import INVENTORY, PROVIDER_ERRORS, RECIPES, label_choices, load
 
 
 class PantryMatchFlow(config_entries.ConfigFlow, domain="pantrymatch"):
@@ -116,6 +116,9 @@ class PantryMatchOptions(config_entries.OptionsFlow):
                         "default_list": user_input.get("default_list") or "",
                         "priority": user_input["priority"],
                         "days": int(user_input["days"]),
+                        "hide_drinks": user_input.get("hide_drinks", True),
+                        "include_labels": user_input.get("include_labels", []),
+                        "exclude_labels": user_input.get("exclude_labels", []),
                     },
                 )
         values = user_input if user_input is not None else current
@@ -133,6 +136,31 @@ class PantryMatchOptions(config_entries.OptionsFlow):
                 vol.Coerce(int), vol.Range(min=1, max=30)
             ),
         }
+        if current.get("recipes") == "mealie":
+            fields[
+                vol.Required("hide_drinks", default=values.get("hide_drinks", True))
+            ] = bool
+            try:
+                choices = await label_choices(
+                    async_get_clientsession(self.hass), current
+                )
+            except PROVIDER_ERRORS:
+                choices = {}
+            for key in ("include_labels", "exclude_labels"):
+                for value in values.get(key, []):
+                    choices.setdefault(value, value)
+            if choices:
+                options = [{"value": k, "label": v} for k, v in sorted(choices.items())]
+                for key in ("include_labels", "exclude_labels"):
+                    fields[vol.Optional(key, default=values.get(key, []))] = (
+                        selector.SelectSelector(
+                            selector.SelectSelectorConfig(
+                                options=options,
+                                multiple=True,
+                                mode=selector.SelectSelectorMode.DROPDOWN,
+                            )
+                        )
+                    )
         for provider in ("inventory", "recipes"):
             field = provider + "_url"
             fields[vol.Required(field, default=values[field])] = str
