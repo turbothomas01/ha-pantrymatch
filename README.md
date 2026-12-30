@@ -1,7 +1,7 @@
 ![PantryMatch bowl and leaves](custom_components/pantrymatch/brand/icon.png)
 # PantryMatch · Home Assistant 0.5.0
 
-The top three suggestions link to Mealie via their photos and titles. **I made this** lets administrators enter and confirm quantities in Grocy stock units for exact matches. Check Grocy before retrying interrupted updates; they may be partial.
+Choose **Number of meal suggestions** in PantryMatch → Configure (1–10, default 3). The limit applies after filtering. Photos and titles link to Mealie. **I made this** lets administrators enter and confirm quantities in Grocy stock units for exact matches. Check Grocy before retrying interrupted updates; they may be partial.
 
 Find dinner by comparing Mealie recipes with positive Grocy stock. The admin sidebar shows complete matches first, then recipes with the fewest missing ingredients. Search by title or filter by missing count. Open **Review missing**, uncheck anything you already have, and press **Add selected to list**. No automatic writes. Existing open items are checked by name before adding. Test with a disposable list first.
 

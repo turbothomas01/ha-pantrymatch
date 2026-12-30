@@ -113,6 +113,7 @@ class PantryMatchOptions(config_entries.OptionsFlow):
                 return self.async_create_entry(
                     title="",
                     data={
+                        "result_count": int(user_input["result_count"]),
                         "default_list": user_input.get("default_list") or "",
                         "priority": user_input["priority"],
                         "days": int(user_input["days"]),
@@ -132,6 +133,9 @@ class PantryMatchOptions(config_entries.OptionsFlow):
                 selector.EntitySelectorConfig(filter={"domain": "todo"})
             ),
             vol.Required("priority", default=values.get("priority", False)): bool,
+            vol.Required(
+                "result_count", default=str(values.get("result_count", 3))
+            ): vol.In([str(i) for i in range(1, 11)]),
             vol.Required("days", default=values.get("days", 3)): vol.All(
                 vol.Coerce(int), vol.Range(min=1, max=30)
             ),

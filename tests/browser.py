@@ -31,7 +31,11 @@ with sync_playwright() as p:
     )
     toggle = page.get_by_role("button", name="Filters")
     search = page.locator('input[type="search"]')
-    assert toggle.count() == 1 and search.is_hidden() and page.locator("#limit").is_hidden()
+    assert (
+        toggle.count() == 1
+        and search.is_hidden()
+        and page.locator("#limit").is_hidden()
+    )
     toggle.press("Enter")
     assert toggle.get_attribute("aria-expanded") == "true"
     search.fill("nomatch")
@@ -50,5 +54,16 @@ with sync_playwright() as p:
     page.locator("input[type=number]").first.fill("1")
     page.locator("form button[type=submit]").first.click()
     page.get_by_text("Deducted: Basil").wait_for()
+    page.reload()
+    panel = page.locator("pantrymatch-panel")
+    panel.evaluate(
+        """el=>{el.data.meals=Array.from({length:12},(_,i)=>({...el.data.meals[0],title:'Meal '+i}));}"""
+    )
+    for n in range(1, 11):
+        panel.evaluate("(el,n)=>{el.data.result_count=n;el.draw()}", n)
+        assert page.locator("ha-card").count() == n
+    toggle.click()
+    search.fill("Meal 11")
+    assert page.locator("ha-card").count() == 1
     b.close()
     print("Mobile, filters, selective add and duplicate check passed")

@@ -92,12 +92,12 @@ ha-card a{display:block;color:inherit} ha-card img{width:100%;aspect-ratio:2/1;o
         key(m.title).includes(search),
     );
     this.status.textContent =
-      `${Math.min(3,shown.length)} of ${meals.length} recipes · ${stock} stocked products.` +
+      `${Math.min(this.data.result_count ?? 3, shown.length)} of ${meals.length} recipes · ${stock} stocked products.` +
       (!stock ? " No stock reported. Check before shopping." : "") +
       (skipped ? ` ${skipped} skipped: incomplete ingredients.` : "");
     const out = this.q("section");
     out.replaceChildren();
-    for (const m of shown.slice(0, 3)) {
+    for (const m of shown.slice(0, this.data.result_count ?? 3)) {
       const card = el("ha-card");
       const link = el("a");
       if (/^https?:\/\//i.test(m.url)) { link.href=m.url; link.target="_blank"; link.rel="noopener noreferrer"; }

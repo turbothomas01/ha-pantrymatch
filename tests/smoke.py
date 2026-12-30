@@ -37,6 +37,10 @@ async def test():
         form = await flow.async_step_init()
         values = form["data_schema"]({})
         assert values["days"] == 5
+        assert values["result_count"] == "3"
+        values = form["data_schema"]({"result_count": "10"})
+        entry.options = (await flow.async_step_init(values))["data"]
+        assert entry.options["result_count"] == 10
         assert (await flow.async_step_init(values))["data"]["days"] == 5
         assert (
             await flow.async_step_init({**values, "inventory_url": "https://c.example"})
@@ -55,6 +59,7 @@ async def test():
                     hass, conn, {"id": 1, "refresh": False}
                 )
             assert loader.await_count == 1 and conn.send_result.call_count == 2
+            assert conn.send_result.call_args.args[1]["result_count"] == 10
             conn.user.is_admin = False
             await pm.suggestions.__wrapped__(hass, conn, {"id": 2, "refresh": True})
             conn.send_error.assert_called_once()
