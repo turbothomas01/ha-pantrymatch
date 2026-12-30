@@ -64,13 +64,29 @@ async def mealie(session, base, key):
             if not name or not name.strip():
                 return recipe["name"], []
             foods.append(name.strip())
-        return recipe["name"], foods
+        if not row.get("id"):
+            return recipe["name"], foods
+        rid = quote(str(row["id"]), safe="")
+        return (
+            recipe["name"],
+            foods,
+            {
+                "slug": row["slug"],
+                "url": base
+                + (f"/g/{quote(group, safe='')}/r/" if group else "/recipe/")
+                + slug,
+                "image": f"{base}/api/media/recipes/{rid}/images/min-original.webp",
+            },
+        )
 
     result = []
     page = 1
     while True:
         data = await get(session, f"{endpoint}?page={page}&perPage=100", headers)
         rows = data["items"]
+        group = None
+        if rows and rows[0].get("id"):
+            group = (await get(session, base + "/api/groups/self", headers)).get("slug")
         for i in range(0, len(rows), 5):
             result.extend(
                 await asyncio.gather(*(detail(row) for row in rows[i : i + 5]))
@@ -110,7 +126,7 @@ def rank(stock, recipes, aliases=None, today=None, days=3):
                 due[key] = min(delta, due.get(key, days))
     meals = []
     skipped = 0
-    for title, foods in recipes:
+    for title, foods, *extra in recipes:
         unique = {norm(x): x for x in foods if norm(x)}
         if not unique:
             skipped += 1
@@ -123,7 +139,12 @@ def rank(stock, recipes, aliases=None, today=None, days=3):
                 n = due[key]
                 when = "today" if not n else "tomorrow" if n == 1 else f"in {n} days"
                 soon.append((n, f"{food} ({when})"))
-        meal = {"title": title, "have": have, "missing": missing}
+        meal = {
+            **(extra[0] if extra else {}),
+            "title": title,
+            "have": have,
+            "missing": missing,
+        }
         if soon:
             meal["soon"] = [label for _, label in sorted(soon)]
         meals.append((min((n for n, _ in soon), default=days + 1), meal))

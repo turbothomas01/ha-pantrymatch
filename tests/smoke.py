@@ -17,7 +17,7 @@ async def test():
         hass.http = SimpleNamespace(async_register_static_paths=AsyncMock())
         with patch.object(pm.websocket_api, "async_register_command") as register:
             assert await pm.async_setup(hass, {})
-            assert register.call_count == 1
+            assert register.call_count == 2
         flow = PantryMatchFlow()
         flow.hass = hass
         with patch.object(flow, "_async_current_entries", return_value=[]):

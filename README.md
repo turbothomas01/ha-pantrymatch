@@ -1,7 +1,9 @@
 ![PantryMatch bowl and leaves](custom_components/pantrymatch/brand/icon.png)
-# PantryMatch · Home Assistant test build 0.1.0
+# PantryMatch · Home Assistant 0.4.0
 
-Find dinner by comparing Mealie recipes with positive Grocy stock. The admin sidebar shows complete matches first, then recipes with the fewest missing ingredients. Search by title or filter by missing count. Open **Review missing**, uncheck anything you already have, choose a writable Home Assistant to-do list and press **Add selected to list**. No automatic writes. Existing open items are checked by name before adding. Test with a disposable list first.
+The top three suggestions link to Mealie via their photos and titles. **I made this** lets administrators enter and confirm quantities in Grocy stock units for exact matches. Check Grocy before retrying interrupted updates; they may be partial.
+
+Find dinner by comparing Mealie recipes with positive Grocy stock. The admin sidebar shows complete matches first, then recipes with the fewest missing ingredients. Search by title or filter by missing count. Open **Review missing**, uncheck anything you already have, and press **Add selected to list**. No automatic writes. Existing open items are checked by name before adding. Test with a disposable list first.
 
 ## Try it
 
@@ -36,5 +38,5 @@ python tests/browser.py
 
 The smoke test isolates provider and transport calls. The browser test uses simulated lists. Neither tests a production installation.
 ## Settings (0.3.0)
-Open **Settings → Devices & services → Integrations → PantryMatch → Configure** as an administrator. Change Grocy and Mealie URLs or credentials (blank keeps the current key for unchanged URLs). Choose a shared default writable to-do list; you can still override it before adding. Saving does not add items.
+Open **Settings → Devices & services → Integrations → PantryMatch → Configure** as an administrator. Change Grocy and Mealie URLs or credentials (blank keeps the current key for unchanged URLs). Choose a shared default writable to-do list here. The sidebar uses only this destination. Saving does not add items.
 Enable **Prioritize stock expiring soon** for earliest dates first, from today through 1–30 days ahead (default 3). Check the Use soon labels and food condition; past dates are not boosted. Matching checks names, not amounts or food safety.
